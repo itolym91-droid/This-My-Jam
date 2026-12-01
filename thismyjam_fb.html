@@ -529,10 +529,12 @@ const Store={
   newId(n){return this.db?this.db.collection(n).doc().id:'m'+Math.random().toString(36).slice(2,10)},
   async _seed(){
     try{
-      const m=this.db.collection('meta').doc('seeded');
+      const m=this.db.collection('meta').doc('seeded2');
       const s=await m.get();if(s.exists)return;
+      const b=this.db.batch();
+      for(const [n,docs] of Object.entries(window.__SEED||{}))for(const [id,v] of Object.entries(docs))b.set(this.db.collection(n).doc(id),v);
+      await b.commit();
       await m.set({ts:Date.now()});
-      for(const [n,docs] of Object.entries(window.__SEED||{}))for(const [id,v] of Object.entries(docs))await this.db.collection(n).doc(id).set(v);
     }catch(e){console.error(e)}
   },
   _persist(){try{const o={};for(const [n,m] of Object.entries(this.mem))o[n]=Object.fromEntries(m);localStorage.setItem('tmj_v1',JSON.stringify(o))}catch(e){}},
