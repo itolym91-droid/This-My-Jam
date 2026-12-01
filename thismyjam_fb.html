@@ -52,7 +52,7 @@ h1,h2,h3,p{margin:0}
 
 /* tabs */
 .tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:6px;padding-block:12px 10px}
-.tab{flex:1;min-width:0;border:2px solid var(--line);background:var(--surface);border-radius:4px;padding:9px 2px;font-weight:900;font-size:13px;text-align:center}
+.tab{flex:1;min-width:0;border:2px solid var(--line);background:var(--surface);border-radius:4px;padding:9px 0;font-weight:900;font-size:12px;text-align:center}
 .tab[aria-selected="true"]{background:var(--fg);color:var(--bg);box-shadow:3px 3px 0 var(--pink)}
 
 /* surfaces */
@@ -227,6 +227,7 @@ summary{cursor:pointer;font-weight:900;font-size:13px}
     <button type="button" class="tab" role="tab" data-act="tab" data-v="summary" aria-selected="false">まとめ</button>
     <button type="button" class="tab" role="tab" data-act="tab" data-v="image" aria-selected="false">画像</button>
     <button type="button" class="tab" role="tab" data-act="tab" data-v="closures" aria-selected="false">休館日</button>
+    <button type="button" class="tab" role="tab" data-act="tab" data-v="teachers" aria-selected="false">先生</button>
   </nav>
 
   <main>
@@ -342,6 +343,19 @@ summary{cursor:pointer;font-weight:900;font-size:13px}
         <label class="switch"><input type="checkbox" id="sStudio" checked><span>同じ時間に別のクラスが重なったら警告する（スタジオが1部屋の場合はオン）。同じ先生の重なりは常に警告します。</span></label>
       </div>
     </section>
+    <!-- 先生 -->
+    <section id="v-teachers" hidden>
+      <div class="card writeonly">
+        <h2>先生を追加</h2>
+        <label class="lab" for="tName">名前</label>
+        <input id="tName" type="text" maxlength="20" autocomplete="off" placeholder="例: SAKURA">
+        <span class="lab">色</span>
+        <div class="chips" id="tPalette"></div>
+        <button type="button" class="btn primary wide" data-act="addTeacher">先生を追加</button>
+      </div>
+      <div class="card"><h2>先生の一覧</h2><p class="hint">名前や色を直したり、順番を入れ替えたりできます。「外す」と選択肢から消えますが、過去の日程はそのまま残ります。</p><div id="tList" style="margin-top:6px"></div></div>
+      <div class="card" id="tArchCard" hidden><h2>外した先生</h2><div id="tArch"></div></div>
+    </section>
   </main>
 </div>
 
@@ -352,7 +366,7 @@ summary{cursor:pointer;font-weight:900;font-size:13px}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>window.FIREBASE_CONFIG={"apiKey": "AIzaSyA0hnb1ePizq9D2PiLa9cHuboyxhB33WSI", "authDomain": "this-my-jam-846ba.firebaseapp.com", "projectId": "this-my-jam-846ba", "storageBucket": "this-my-jam-846ba.firebasestorage.app", "messagingSenderId": "957599633836", "appId": "1:957599633836:web:26767d723660f9a5a6aa09"};</script>
-<script>window.__SEED={"lessons": {"xyodnuwfk8aobml0slyz": {"cls": "HONOKA CLASS", "date": "2026-12-24", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100824846}, "mbj54kg8lwn583k8qigx": {"cls": "basic class", "date": "2026-12-08", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_mao", "ts": 1796100758464}, "e8vk2rt46warql8vyiwm": {"cls": "MAO class", "date": "2026-12-08", "end": "22:10", "month": "2026-12", "start": "20:40", "teacher": "t_mao", "ts": 1796100793306}, "oo0oeuk3p0vdndi5x2p1": {"cls": "TAKERU ケアクラス", "date": "2026-12-20", "end": "14:00", "month": "2026-12", "start": "13:00", "teacher": "t_takeru", "ts": 1796101075419}, "bsz8e8xx9xb3nh3bamr1": {"cls": "TAKERU トレーニングクラス", "date": "2026-12-20", "end": "19:00", "month": "2026-12", "start": "18:00", "teacher": "t_takeru", "ts": 1796101097531}, "8isceai3dgt6nlzpme72": {"cls": "HONOKA girl's Kids class", "date": "2026-12-19", "end": "16:30", "month": "2026-12", "start": "15:00", "teacher": "t_honoka", "ts": 1796100886716}, "vfxe3qc1r9b84ba4dp5b": {"cls": "MAO class", "date": "2026-12-13", "end": "22:10", "month": "2026-12", "start": "20:40", "teacher": "t_mao", "ts": 1796100793306}, "2dwo1efi2m0g9xck6xs4": {"cls": "GINGA CLASS", "date": "2026-12-17", "end": "22:00", "month": "2026-12", "start": "20:30", "teacher": "t_ginga", "ts": 1796100922221}, "q37oosw3fcrovukvv2ue": {"cls": "GINGA KIDS", "date": "2026-12-26", "end": "14:00", "month": "2026-12", "start": "13:00", "teacher": "t_ginga", "ts": 1796100975908}, "cwexd6x3r1y2ch4al307": {"cls": "RICO kids class", "date": "2026-12-18", "end": "19:30", "month": "2026-12", "start": "18:00", "teacher": "t_rico", "ts": 1796101049130}, "ghocgzrdldlob9wph5hr": {"cls": "GINGA CLASS", "date": "2026-12-24", "end": "22:00", "month": "2026-12", "start": "20:30", "teacher": "t_ginga", "ts": 1796100922221}, "nwigwfkxvr0yokia2bz0": {"cls": "HONOKA girl's 上級class", "date": "2026-12-23", "end": "21:00", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100847122}, "g0c9l3po4boldur3q2og": {"cls": "basic class", "date": "2026-12-01", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_mao", "ts": 1796100758464}, "limv5hvvyfo95037fy8r": {"cls": "MAO class", "date": "2026-12-01", "end": "22:10", "month": "2026-12", "start": "20:40", "teacher": "t_mao", "ts": 1796100793306}, "pfct34qge9a3okx6n4qw": {"cls": "basic class", "date": "2026-12-15", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_mao", "ts": 1796100758464}, "d63ny6pkzl1sly7nxq4m": {"cls": "nine groove 上級class", "date": "2026-12-26", "end": "21:00", "month": "2026-12", "start": "19:00", "teacher": "t_ginga", "ts": 1796101015024}, "jrpr8anq7zz5livt6o0p": {"cls": "SPナンバー RICO&ANNA", "date": "2026-12-14", "end": "20:00", "month": "2026-12", "start": "18:30", "teacher": "t_rico_anna", "ts": 1796100588336}, "u7rj74ukt42mrz415mdm": {"cls": "RICO kids class", "date": "2026-12-04", "end": "19:00", "month": "2026-12", "start": "18:00", "teacher": "t_rico", "ts": 1796101032478}, "rwoymkdlxg6siyy1y6kp": {"cls": "basic class", "date": "2026-12-13", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_mao", "ts": 1796100758464}, "ao0s1x218zk6817r4df7": {"cls": "GINGA KIDS", "date": "2026-12-05", "end": "14:30", "month": "2026-12", "start": "13:00", "teacher": "t_ginga", "ts": 1796100960359}, "2kfcvac1fa0z6mm22s5e": {"cls": "HONOKA CLASS", "date": "2026-12-17", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100824846}, "53r5w3mdhta0293odhhc": {"cls": "HONOKA girl's Kids class", "date": "2026-12-26", "end": "16:30", "month": "2026-12", "start": "15:00", "teacher": "t_honoka", "ts": 1796100886716}, "nx6zn5wcc62z4g548m0w": {"cls": "SPナンバー AI&KENTO", "date": "2026-12-28", "end": "21:30", "month": "2026-12", "start": "20:00", "teacher": "t_ai_kento", "ts": 1796100559990}, "uu97wxlwooh37a45n43d": {"cls": "TAKERU ケアクラス", "date": "2026-12-06", "end": "14:00", "month": "2026-12", "start": "13:00", "teacher": "t_takeru", "ts": 1796101075419}, "q4ro3mrxwo7apgvfo8kh": {"cls": "GINGA CLASS", "date": "2026-12-10", "end": "22:00", "month": "2026-12", "start": "20:30", "teacher": "t_ginga", "ts": 1796100922221}, "q0w7xtldeumez8zp02qx": {"cls": "HONOKA CLASS", "date": "2026-12-10", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100824846}, "aras6np4kdb23epizcfe": {"cls": "SPナンバー AI&KENTO", "date": "2026-12-14", "end": "21:30", "month": "2026-12", "start": "20:00", "teacher": "t_ai_kento", "ts": 1796100559990}, "dt5ngssqwrh9jxd62ujm": {"cls": "HONOKA CLASS", "date": "2026-12-03", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100824846}, "sdyia0xeijnop3lyhts9": {"cls": "basic class", "date": "2026-12-22", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_mao", "ts": 1796100758464}, "7ej30f7ipim95hd90fz6": {"cls": "GINGA CLASS", "date": "2026-12-03", "end": "22:00", "month": "2026-12", "start": "20:30", "teacher": "t_ginga", "ts": 1796100922221}, "mg8xkp80lm79v6zr3g3v": {"cls": "SPナンバー RICO&ANNA", "date": "2026-12-28", "end": "20:00", "month": "2026-12", "start": "18:30", "teacher": "t_rico_anna", "ts": 1796100588336}, "n4dkht8460765acuqcmt": {"cls": "nine groove 上級class", "date": "2026-12-19", "end": "21:00", "month": "2026-12", "start": "19:00", "teacher": "t_ginga", "ts": 1796101015024}, "3wrzkagwx9ph40d69a31": {"cls": "SPナンバー AI&KENTO", "date": "2026-12-21", "end": "20:00", "month": "2026-12", "start": "18:30", "teacher": "t_ai_kento", "ts": 1796100709537}, "jjmcremzm49m1leqq0tv": {"cls": "nine groove 初級class", "date": "2026-12-26", "end": "19:00", "month": "2026-12", "start": "17:00", "teacher": "t_ginga", "ts": 1796100996398}, "x935vyhi56q8dpaa37vt": {"cls": "TAKERU トレーニングクラス", "date": "2026-12-06", "end": "19:00", "month": "2026-12", "start": "18:00", "teacher": "t_takeru", "ts": 1796101097531}, "8wc3342u7beq69hgag2d": {"cls": "nine groove 初級class", "date": "2026-12-19", "end": "19:00", "month": "2026-12", "start": "17:00", "teacher": "t_ginga", "ts": 1796100996398}, "vii51jj7dvalu0ugnxfx": {"cls": "SPナンバー RICO&ANNA", "date": "2026-12-21", "end": "21:30", "month": "2026-12", "start": "20:00", "teacher": "t_rico_anna", "ts": 1796100736652}, "qli3zayuofgdzxi54q2p": {"cls": "nine groove 上級class", "date": "2026-12-05", "end": "21:00", "month": "2026-12", "start": "19:00", "teacher": "t_ginga", "ts": 1796101015024}, "z1jgoqt78xddzj5ewhts": {"cls": "SPナンバー RICO&ANNA", "date": "2026-12-07", "end": "21:30", "month": "2026-12", "start": "20:00", "teacher": "t_rico_anna", "ts": 1796100736652}, "tsvhkv6mq16pmv3pd0b4": {"cls": "MAO class", "date": "2026-12-06", "end": "22:10", "month": "2026-12", "start": "20:40", "teacher": "t_mao", "ts": 1796100793306}, "z70cufcufais0rhkzhkt": {"cls": "MAO class", "date": "2026-12-15", "end": "22:10", "month": "2026-12", "start": "20:40", "teacher": "t_mao", "ts": 1796100793307}, "ja0bd51jn2e55nkq6iku": {"cls": "HONOKA girl's 上級class", "date": "2026-12-09", "end": "21:00", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100847122}, "p7yfg91l6fwj0e4d9lo4": {"cls": "GINGA KIDS", "date": "2026-12-19", "end": "14:30", "month": "2026-12", "start": "13:00", "teacher": "t_ginga", "ts": 1796100960359}, "d1z88q6b3evz3g20e7ya": {"cls": "HONOKA girl's 上級class", "date": "2026-12-16", "end": "21:00", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100847122}, "nod5mmuglhi1lizngzlx": {"cls": "HONOKA girl's Kids class", "date": "2026-12-05", "end": "16:00", "month": "2026-12", "start": "15:00", "teacher": "t_honoka", "ts": 1796100871097}, "wbledl9aingedqa2titn": {"cls": "SPナンバー AI&KENTO", "date": "2026-12-07", "end": "20:00", "month": "2026-12", "start": "18:30", "teacher": "t_ai_kento", "ts": 1796100709537}, "al42odasivclp8a7tq1f": {"cls": "MAO class", "date": "2026-12-22", "end": "22:10", "month": "2026-12", "start": "20:40", "teacher": "t_mao", "ts": 1796100793307}, "0pyafa854boxvjou9ney": {"cls": "nine groove 初級class", "date": "2026-12-05", "end": "19:00", "month": "2026-12", "start": "17:00", "teacher": "t_ginga", "ts": 1796100996398}, "mggwnl1zo9hp2ov61x9o": {"cls": "basic class", "date": "2026-12-06", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_mao", "ts": 1796100758464}, "vinumo9b3tgfxkntjh04": {"cls": "RICO kids class", "date": "2026-12-11", "end": "19:30", "month": "2026-12", "start": "18:00", "teacher": "t_rico", "ts": 1796101049130}}, "done": {"2026-12_t_takeru": {"month": "2026-12", "teacher": "t_takeru", "ts": 1796099280650}}, "closures": {"2026-12-29": {"date": "2026-12-29", "reason": "年末年始"}, "2027-01-03": {"date": "2027-01-03", "reason": "年末年始"}, "2027-01-01": {"date": "2027-01-01", "reason": "年末年始"}, "2027-01-02": {"date": "2027-01-02", "reason": "年末年始"}, "2026-12-31": {"date": "2026-12-31", "reason": "年末年始"}, "2026-12-28": {"date": "2026-12-28", "reason": "年末年始"}, "2027-01-04": {"date": "2027-01-04", "reason": "年末年始"}, "2026-12-30": {"date": "2026-12-30", "reason": "年末年始"}}, "settings": {}};</script>
+<script>window.__SEED={"lessons": {"xyodnuwfk8aobml0slyz": {"cls": "HONOKA CLASS", "date": "2026-12-24", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100824846}, "mbj54kg8lwn583k8qigx": {"cls": "basic class", "date": "2026-12-08", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_mao", "ts": 1796100758464}, "e8vk2rt46warql8vyiwm": {"cls": "MAO class", "date": "2026-12-08", "end": "22:10", "month": "2026-12", "start": "20:40", "teacher": "t_mao", "ts": 1796100793306}, "oo0oeuk3p0vdndi5x2p1": {"cls": "TAKERU ケアクラス", "date": "2026-12-20", "end": "14:00", "month": "2026-12", "start": "13:00", "teacher": "t_takeru", "ts": 1796101075419}, "bsz8e8xx9xb3nh3bamr1": {"cls": "TAKERU トレーニングクラス", "date": "2026-12-20", "end": "19:00", "month": "2026-12", "start": "18:00", "teacher": "t_takeru", "ts": 1796101097531}, "8isceai3dgt6nlzpme72": {"cls": "HONOKA girl's Kids class", "date": "2026-12-19", "end": "16:30", "month": "2026-12", "start": "15:00", "teacher": "t_honoka", "ts": 1796100886716}, "vfxe3qc1r9b84ba4dp5b": {"cls": "MAO class", "date": "2026-12-13", "end": "22:10", "month": "2026-12", "start": "20:40", "teacher": "t_mao", "ts": 1796100793306}, "2dwo1efi2m0g9xck6xs4": {"cls": "GINGA CLASS", "date": "2026-12-17", "end": "22:00", "month": "2026-12", "start": "20:30", "teacher": "t_ginga", "ts": 1796100922221}, "q37oosw3fcrovukvv2ue": {"cls": "GINGA KIDS", "date": "2026-12-26", "end": "14:00", "month": "2026-12", "start": "13:00", "teacher": "t_ginga", "ts": 1796100975908}, "cwexd6x3r1y2ch4al307": {"cls": "RICO kids class", "date": "2026-12-18", "end": "19:30", "month": "2026-12", "start": "18:00", "teacher": "t_rico", "ts": 1796101049130}, "ghocgzrdldlob9wph5hr": {"cls": "GINGA CLASS", "date": "2026-12-24", "end": "22:00", "month": "2026-12", "start": "20:30", "teacher": "t_ginga", "ts": 1796100922221}, "nwigwfkxvr0yokia2bz0": {"cls": "HONOKA girl's 上級class", "date": "2026-12-23", "end": "21:00", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100847122}, "g0c9l3po4boldur3q2og": {"cls": "basic class", "date": "2026-12-01", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_mao", "ts": 1796100758464}, "limv5hvvyfo95037fy8r": {"cls": "MAO class", "date": "2026-12-01", "end": "22:10", "month": "2026-12", "start": "20:40", "teacher": "t_mao", "ts": 1796100793306}, "pfct34qge9a3okx6n4qw": {"cls": "basic class", "date": "2026-12-15", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_mao", "ts": 1796100758464}, "d63ny6pkzl1sly7nxq4m": {"cls": "nine groove 上級class", "date": "2026-12-26", "end": "21:00", "month": "2026-12", "start": "19:00", "teacher": "t_ginga", "ts": 1796101015024}, "jrpr8anq7zz5livt6o0p": {"cls": "SPナンバー RICO&ANNA", "date": "2026-12-14", "end": "20:00", "month": "2026-12", "start": "18:30", "teacher": "t_rico_anna", "ts": 1796100588336}, "u7rj74ukt42mrz415mdm": {"cls": "RICO kids class", "date": "2026-12-04", "end": "19:00", "month": "2026-12", "start": "18:00", "teacher": "t_rico", "ts": 1796101032478}, "rwoymkdlxg6siyy1y6kp": {"cls": "basic class", "date": "2026-12-13", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_mao", "ts": 1796100758464}, "ao0s1x218zk6817r4df7": {"cls": "GINGA KIDS", "date": "2026-12-05", "end": "14:30", "month": "2026-12", "start": "13:00", "teacher": "t_ginga", "ts": 1796100960359}, "2kfcvac1fa0z6mm22s5e": {"cls": "HONOKA CLASS", "date": "2026-12-17", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100824846}, "53r5w3mdhta0293odhhc": {"cls": "HONOKA girl's Kids class", "date": "2026-12-26", "end": "16:30", "month": "2026-12", "start": "15:00", "teacher": "t_honoka", "ts": 1796100886716}, "nx6zn5wcc62z4g548m0w": {"cls": "SPナンバー AI&KENTO", "date": "2026-12-28", "end": "21:30", "month": "2026-12", "start": "20:00", "teacher": "t_ai_kento", "ts": 1796100559990}, "uu97wxlwooh37a45n43d": {"cls": "TAKERU ケアクラス", "date": "2026-12-06", "end": "14:00", "month": "2026-12", "start": "13:00", "teacher": "t_takeru", "ts": 1796101075419}, "q4ro3mrxwo7apgvfo8kh": {"cls": "GINGA CLASS", "date": "2026-12-10", "end": "22:00", "month": "2026-12", "start": "20:30", "teacher": "t_ginga", "ts": 1796100922221}, "q0w7xtldeumez8zp02qx": {"cls": "HONOKA CLASS", "date": "2026-12-10", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100824846}, "aras6np4kdb23epizcfe": {"cls": "SPナンバー AI&KENTO", "date": "2026-12-14", "end": "21:30", "month": "2026-12", "start": "20:00", "teacher": "t_ai_kento", "ts": 1796100559990}, "dt5ngssqwrh9jxd62ujm": {"cls": "HONOKA CLASS", "date": "2026-12-03", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100824846}, "sdyia0xeijnop3lyhts9": {"cls": "basic class", "date": "2026-12-22", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_mao", "ts": 1796100758464}, "7ej30f7ipim95hd90fz6": {"cls": "GINGA CLASS", "date": "2026-12-03", "end": "22:00", "month": "2026-12", "start": "20:30", "teacher": "t_ginga", "ts": 1796100922221}, "mg8xkp80lm79v6zr3g3v": {"cls": "SPナンバー RICO&ANNA", "date": "2026-12-28", "end": "20:00", "month": "2026-12", "start": "18:30", "teacher": "t_rico_anna", "ts": 1796100588336}, "n4dkht8460765acuqcmt": {"cls": "nine groove 上級class", "date": "2026-12-19", "end": "21:00", "month": "2026-12", "start": "19:00", "teacher": "t_ginga", "ts": 1796101015024}, "3wrzkagwx9ph40d69a31": {"cls": "SPナンバー AI&KENTO", "date": "2026-12-21", "end": "20:00", "month": "2026-12", "start": "18:30", "teacher": "t_ai_kento", "ts": 1796100709537}, "jjmcremzm49m1leqq0tv": {"cls": "nine groove 初級class", "date": "2026-12-26", "end": "19:00", "month": "2026-12", "start": "17:00", "teacher": "t_ginga", "ts": 1796100996398}, "x935vyhi56q8dpaa37vt": {"cls": "TAKERU トレーニングクラス", "date": "2026-12-06", "end": "19:00", "month": "2026-12", "start": "18:00", "teacher": "t_takeru", "ts": 1796101097531}, "8wc3342u7beq69hgag2d": {"cls": "nine groove 初級class", "date": "2026-12-19", "end": "19:00", "month": "2026-12", "start": "17:00", "teacher": "t_ginga", "ts": 1796100996398}, "vii51jj7dvalu0ugnxfx": {"cls": "SPナンバー RICO&ANNA", "date": "2026-12-21", "end": "21:30", "month": "2026-12", "start": "20:00", "teacher": "t_rico_anna", "ts": 1796100736652}, "qli3zayuofgdzxi54q2p": {"cls": "nine groove 上級class", "date": "2026-12-05", "end": "21:00", "month": "2026-12", "start": "19:00", "teacher": "t_ginga", "ts": 1796101015024}, "z1jgoqt78xddzj5ewhts": {"cls": "SPナンバー RICO&ANNA", "date": "2026-12-07", "end": "21:30", "month": "2026-12", "start": "20:00", "teacher": "t_rico_anna", "ts": 1796100736652}, "tsvhkv6mq16pmv3pd0b4": {"cls": "MAO class", "date": "2026-12-06", "end": "22:10", "month": "2026-12", "start": "20:40", "teacher": "t_mao", "ts": 1796100793306}, "z70cufcufais0rhkzhkt": {"cls": "MAO class", "date": "2026-12-15", "end": "22:10", "month": "2026-12", "start": "20:40", "teacher": "t_mao", "ts": 1796100793307}, "ja0bd51jn2e55nkq6iku": {"cls": "HONOKA girl's 上級class", "date": "2026-12-09", "end": "21:00", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100847122}, "p7yfg91l6fwj0e4d9lo4": {"cls": "GINGA KIDS", "date": "2026-12-19", "end": "14:30", "month": "2026-12", "start": "13:00", "teacher": "t_ginga", "ts": 1796100960359}, "d1z88q6b3evz3g20e7ya": {"cls": "HONOKA girl's 上級class", "date": "2026-12-16", "end": "21:00", "month": "2026-12", "start": "19:00", "teacher": "t_honoka", "ts": 1796100847122}, "nod5mmuglhi1lizngzlx": {"cls": "HONOKA girl's Kids class", "date": "2026-12-05", "end": "16:00", "month": "2026-12", "start": "15:00", "teacher": "t_honoka", "ts": 1796100871097}, "wbledl9aingedqa2titn": {"cls": "SPナンバー AI&KENTO", "date": "2026-12-07", "end": "20:00", "month": "2026-12", "start": "18:30", "teacher": "t_ai_kento", "ts": 1796100709537}, "al42odasivclp8a7tq1f": {"cls": "MAO class", "date": "2026-12-22", "end": "22:10", "month": "2026-12", "start": "20:40", "teacher": "t_mao", "ts": 1796100793307}, "0pyafa854boxvjou9ney": {"cls": "nine groove 初級class", "date": "2026-12-05", "end": "19:00", "month": "2026-12", "start": "17:00", "teacher": "t_ginga", "ts": 1796100996398}, "mggwnl1zo9hp2ov61x9o": {"cls": "basic class", "date": "2026-12-06", "end": "20:30", "month": "2026-12", "start": "19:00", "teacher": "t_mao", "ts": 1796100758464}, "vinumo9b3tgfxkntjh04": {"cls": "RICO kids class", "date": "2026-12-11", "end": "19:30", "month": "2026-12", "start": "18:00", "teacher": "t_rico", "ts": 1796101049130}}, "done": {"2026-12_t_takeru": {"month": "2026-12", "teacher": "t_takeru", "ts": 1796099280650}}, "closures": {"2026-12-29": {"date": "2026-12-29", "reason": "年末年始"}, "2027-01-03": {"date": "2027-01-03", "reason": "年末年始"}, "2027-01-01": {"date": "2027-01-01", "reason": "年末年始"}, "2027-01-02": {"date": "2027-01-02", "reason": "年末年始"}, "2026-12-31": {"date": "2026-12-31", "reason": "年末年始"}, "2026-12-28": {"date": "2026-12-28", "reason": "年末年始"}, "2027-01-04": {"date": "2027-01-04", "reason": "年末年始"}, "2026-12-30": {"date": "2026-12-30", "reason": "年末年始"}}, "settings": {"teachers": {"list": [{"id": "t_mao", "name": "MAO", "c": "#FF4F8B", "ink": "#16131F", "hidden": false}, {"id": "t_honoka", "name": "HONOKA", "c": "#FF9A2E", "ink": "#16131F", "hidden": false}, {"id": "t_ginga", "name": "GINGA", "c": "#3D6BFF", "ink": "#FFFFFF", "hidden": false}, {"id": "t_rico", "name": "RICO", "c": "#6FD65B", "ink": "#16131F", "hidden": false}, {"id": "t_takeru", "name": "TAKERU", "c": "#8B5CF6", "ink": "#FFFFFF", "hidden": false}, {"id": "t_ai_kento", "name": "AI&KENTO", "c": "#FFD23F", "ink": "#16131F", "hidden": false}, {"id": "t_rico_anna", "name": "RICO&ANNA", "c": "#14B8C8", "ink": "#16131F", "hidden": false}]}}};</script>
 <script id="logic">
 const TEACHERS=[
   {id:"t_mao",name:"MAO",c:"#FF4F8B",ink:"#16131F"},
@@ -364,6 +378,22 @@ const TEACHERS=[
   {id:"t_rico_anna",name:"RICO&ANNA",c:"#14B8C8",ink:"#16131F"}
 ];
 const TMAP=Object.fromEntries(TEACHERS.map(t=>[t.id,t]));
+const ARCHIVED=[];let TLIST=TEACHERS.map(t=>({...t,hidden:false}));
+const TPALETTE=['#FF4F8B','#FF9A2E','#3D6BFF','#6FD65B','#8B5CF6','#FFD23F','#14B8C8','#E5484D','#2DD4BF','#A3E635','#F472B6','#94A3B8'];
+const inkFor=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=(n>>8)&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>150?'#16131F':'#FFFFFF'};
+function applyTeachers(list){
+  const next=list.filter(t=>t&&t.id&&t.name&&/^#[0-9a-fA-F]{6}$/.test(t.c||'')).map(t=>({id:String(t.id),name:String(t.name),c:t.c,ink:t.ink||inkFor(t.c),hidden:!!t.hidden}));
+  if(!next.length)return;
+  const prev=new Set(TLIST.map(t=>t.id));
+  TLIST=next;
+  TEACHERS.length=0;ARCHIVED.length=0;
+  for(const k of Object.keys(TMAP))delete TMAP[k];
+  for(const t of TLIST){TMAP[t.id]=t;(t.hidden?ARCHIVED:TEACHERS).push(t)}
+  if(typeof state!=='undefined'&&state.copyTeachers){
+    for(const t of TEACHERS)if(!prev.has(t.id))state.copyTeachers.add(t.id);
+    for(const t of ARCHIVED)state.copyTeachers.delete(t.id);
+  }
+}
 const DOW=['日','月','火','水','木','金','土'];
 const pad2=n=>String(n).padStart(2,'0');
 const ymd=(y,m,d)=>`${y}-${pad2(m)}-${pad2(d)}`;
@@ -492,7 +522,7 @@ const state={
   mode:'weekly',teacher:null,dows:new Set(),dates:new Set(),
   sumTab:'class',canWrite:true,prevClasses:[],
   copySrc:todayMonth,copyDst:addMonth(todayMonth,1),copyTeachers:new Set(TEACHERS.map(t=>t.id)),
-  editTeacher:null,editId:null
+  editTeacher:null,editId:null,tColor:'#FF4F8B',tEditColor:null
 };
 let downloads=null,lastUndo=null,pendingFn=null,busy=false,toastTimer=null;
 const imgUrls=new Map();
@@ -528,13 +558,19 @@ const Store={
   },
   newId(n){return this.db?this.db.collection(n).doc().id:'m'+Math.random().toString(36).slice(2,10)},
   async _seed(){
+    const db=this.db,S=window.__SEED||{};
     try{
-      const m=this.db.collection('meta').doc('seeded2');
-      const s=await m.get();if(s.exists)return;
-      const b=this.db.batch();
-      for(const [n,docs] of Object.entries(window.__SEED||{}))for(const [id,v] of Object.entries(docs))b.set(this.db.collection(n).doc(id),v);
-      await b.commit();
-      await m.set({ts:Date.now()});
+      const m=db.collection('meta').doc('seeded2');
+      if(!(await m.get()).exists){
+        const b=db.batch();
+        for(const [n,docs] of Object.entries(S))for(const [id,v] of Object.entries(docs))b.set(db.collection(n).doc(id),v);
+        await b.commit();
+        await m.set({ts:Date.now()});
+      }
+    }catch(e){console.error(e)}
+    try{
+      const t=db.collection('settings').doc('teachers');
+      if(!(await t.get()).exists&&S.settings&&S.settings.teachers)await t.set(S.settings.teachers);
     }catch(e){console.error(e)}
   },
   _persist(){try{const o={};for(const [n,m] of Object.entries(this.mem))o[n]=Object.fromEntries(m);localStorage.setItem('tmj_v1',JSON.stringify(o))}catch(e){}},
@@ -801,7 +837,7 @@ function renderSummary(){
         `<div class="btnrow"><button type="button" class="btn small" data-act="copyCls" data-k="${esc(cls)}">日程文をコピー</button><button type="button" class="btn small ghost writeonly" data-act="delCls" data-k="${esc(cls)}">このクラスを全部削除</button></div></article>`;
     }).join('');
   }else{
-    $('#sumBody').innerHTML=TEACHERS.map(t=>{
+    $('#sumBody').innerHTML=TEACHERS.concat(ARCHIVED.filter(a=>L.some(l=>l.teacher===a.id))).map(t=>{
       const arr=L.filter(l=>l.teacher===t.id);
       if(!arr.length)return `<article class="sum"><header><h3>${tagHtml(t.id)}</h3><div class="num"><b>0</b>回</div></header><p class="hint" style="margin-top:6px">まだ登録がありません</p></article>`;
       const bc=[...groupBy(arr,l=>l.cls)].sort((a,b)=>a[0].localeCompare(b[0]));
@@ -985,14 +1021,14 @@ async function savePng(cls,url){
 /* ---------- 全体の再描画 ---------- */
 function renderData(){
   compute();
-  renderHeader();renderCalendar();renderWarn();renderDay();renderBoard();renderSummary();renderClosures();
+  renderHeader();renderCalendar();renderWarn();renderDay();renderBoard();renderSummary();renderClosures();renderTeachers();
   renderClassList();renderMini();renderPreview();renderDoneRow();
   if(state.view==='input')scheduleCopy();
   if(state.view==='image')scheduleExport();
 }
 function showView(v){
   state.view=v;
-  ['calendar','input','summary','image','closures'].forEach(n=>{$('#v-'+n).hidden=n!==v});
+  ['calendar','input','summary','image','closures','teachers'].forEach(n=>{$('#v-'+n).hidden=n!==v});
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.v===v)));
   try{if(location.hash!=='#'+v)location.hash=v}catch(e){}
   if(v==='input')scheduleCopy();
@@ -1034,7 +1070,7 @@ function openEdit(id){
   if(cf&&cf.studio)wl.push('同じ時間に別のクラスがあります');
   if(state.closures.has(l.date))wl.push('休館日に入っています');
   openSheet(`<h3>レッスンを修正</h3>${wl.length?`<p class="hint err">${wl.map(esc).join(' ／ ')}</p>`:''}
-    <span class="lab">先生</span><div class="chips" id="eTeachers">${TEACHERS.map(t=>chipHtml(t,'eT',t.id===l.teacher)).join('')}</div>
+    <span class="lab">先生</span><div class="chips" id="eTeachers">${TEACHERS.concat(ARCHIVED.filter(a=>a.id===l.teacher)).map(t=>chipHtml(t,'eT',t.id===l.teacher)).join('')}</div>
     <label class="lab" for="eClsSel">クラス名</label><select id="eClsSel">${classSelectHtml(l.cls)}</select><input id="eCls" type="text" maxlength="40" autocomplete="off" placeholder="新しいクラス名を入力" hidden style="margin-top:8px">
     <label class="lab" for="eDate">日付</label><input id="eDate" type="date" value="${esc(l.date)}">
     <div class="row2"><div><label class="lab" for="eStart">開始</label><input id="eStart" type="time" step="300" value="${esc(l.start)}"></div><div><label class="lab" for="eEnd">終了</label><input id="eEnd" type="time" step="300" value="${esc(l.end)}"></div></div>
@@ -1062,6 +1098,30 @@ function askDelete(arr,title){
     const ok=await safe(()=>writeMany(arr.map(l=>({type:'del',n:'lessons',id:l.id}))));
     if(ok){lastUndo=async()=>{await safe(()=>writeMany(backup.map(b=>({type:'set',n:'lessons',id:b.id,data:b.data}))));toast('元に戻しました')};toast(`${arr.length}件を削除しました`,{undo:true})}
   }});
+}
+
+/* ---------- 先生の管理 ---------- */
+const newTid=()=>'t_'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3);
+const dupName=(nm,selfId)=>TLIST.some(t=>t.id!==selfId&&normCls(t.name).toLowerCase()===nm.toLowerCase());
+const saveTeachers=list=>safe(()=>Store.set('settings','teachers',{list}));
+function palHtml(sel,act){
+  const cols=TPALETTE.includes(sel)?TPALETTE:[sel,...TPALETTE];
+  return cols.map(c=>`<button type="button" class="chip sm" data-act="${act}" data-c="${c}" aria-pressed="${c===sel}" style="--tc:${c};--ti:${inkFor(c)}"><i class="sw" style="background:${c}"></i>${c===sel?'選択中':'　'}</button>`).join('');
+}
+function renderTeachers(){
+  const p=document.getElementById('tPalette');if(!p)return;
+  p.innerHTML=palHtml(state.tColor,'tPal');
+  const nm=t=>`<span style="display:flex;align-items:center;gap:8px;min-width:0"><i class="sw" style="background:${t.c};width:18px;height:18px"></i><b style="overflow-wrap:anywhere">${esc(t.name)}</b></span>`;
+  $('#tList').innerHTML=TEACHERS.length?TEACHERS.map((t,i)=>`<div class="closeitem" style="flex-wrap:wrap">${nm(t)}<span style="display:flex;gap:6px;flex:none"><button type="button" class="btn small ghost writeonly" data-act="tUp" data-t="${esc(t.id)}"${i===0?' disabled':''} aria-label="上へ">↑</button><button type="button" class="btn small ghost writeonly" data-act="tDown" data-t="${esc(t.id)}"${i===TEACHERS.length-1?' disabled':''} aria-label="下へ">↓</button><button type="button" class="btn small writeonly" data-act="tEdit" data-t="${esc(t.id)}">編集</button><button type="button" class="btn small ghost writeonly" data-act="tRemove" data-t="${esc(t.id)}">外す</button></span></div>`).join(''):'<p class="empty">先生がいません。</p>';
+  $('#tArchCard').hidden=!ARCHIVED.length;
+  $('#tArch').innerHTML=ARCHIVED.map(t=>`<div class="closeitem">${nm(t)}<button type="button" class="btn small writeonly" data-act="tRestore" data-t="${esc(t.id)}">戻す</button></div>`).join('');
+}
+function moveTeacher(id,dir){
+  const act=TLIST.filter(t=>!t.hidden),i=act.findIndex(t=>t.id===id),j=i+dir;
+  if(i<0||j<0||j>=act.length)return;
+  const a=TLIST.indexOf(act[i]),b=TLIST.indexOf(act[j]);
+  const l=TLIST.map(t=>({...t}));[l[a],l[b]]=[l[b],l[a]];
+  saveTeachers(l);
 }
 
 document.addEventListener('click',e=>{
@@ -1122,6 +1182,36 @@ document.addEventListener('click',e=>{
       break}
     case 'confirmOk':{const fn=pendingFn;closeSheet();if(fn)fn();break}
     case 'closeSheet':closeSheet();break;
+    case 'tPal':state.tColor=ds.c;renderTeachers();break;
+    case 'addTeacher':{
+      const nm=normCls($('#tName').value);
+      if(!nm){toast('名前を入れてください',{err:true});break}
+      if(dupName(nm,null)){toast('同じ名前の先生がすでにいます',{err:true});break}
+      const nt={id:newTid(),name:nm,c:state.tColor,ink:inkFor(state.tColor),hidden:false};
+      saveTeachers([...TLIST.map(t=>({...t})),nt]).then(ok=>{if(ok){$('#tName').value='';toast(`${nm} を追加しました`)}});
+      break}
+    case 'tUp':moveTeacher(ds.t,-1);break;
+    case 'tDown':moveTeacher(ds.t,1);break;
+    case 'tEdit':{
+      const t=TMAP[ds.t];if(!t)break;
+      state.tEditColor=t.c;
+      openSheet(`<h3>先生を編集</h3><label class="lab" for="tEn">名前</label><input id="tEn" type="text" maxlength="20" autocomplete="off" value="${esc(t.name)}"><span class="lab">色</span><div class="chips" id="tEp">${palHtml(t.c,'tEPal')}</div><p class="hint err" id="tEm" style="margin-top:10px"></p><div class="btnrow"><button type="button" class="btn ghost" data-act="closeSheet">閉じる</button><button type="button" class="btn primary" data-act="tSave" data-t="${esc(t.id)}">保存</button></div>`);
+      break}
+    case 'tEPal':state.tEditColor=ds.c;$('#tEp').innerHTML=palHtml(ds.c,'tEPal');break;
+    case 'tSave':{
+      const nm=normCls($('#tEn').value),m=$('#tEm');
+      if(!nm){m.textContent='名前を入れてください';break}
+      if(dupName(nm,ds.t)){m.textContent='同じ名前の先生がすでにいます';break}
+      const c=state.tEditColor;
+      closeSheet();
+      saveTeachers(TLIST.map(t=>t.id===ds.t?{...t,name:nm,c,ink:inkFor(c)}:{...t})).then(ok=>ok&&toast('保存しました'));
+      break}
+    case 'tRemove':{
+      const t=TMAP[ds.t];if(!t)break;
+      if(TEACHERS.length<=1){toast('先生を全員外すことはできません',{err:true});break}
+      askConfirm({title:`${t.name} を外しますか？`,body:'先生の選択肢から外れます。過去の日程はそのまま残り、「外した先生」からいつでも戻せます。',ok:'外す',danger:true,fn:()=>saveTeachers(TLIST.map(x=>x.id===ds.t?{...x,hidden:true}:{...x})).then(ok=>ok&&toast(`${t.name} を外しました`))});
+      break}
+    case 'tRestore':saveTeachers(TLIST.map(x=>x.id===ds.t?{...x,hidden:false}:{...x})).then(ok=>ok&&toast('戻しました'));break;
     case 'undo':{const f=lastUndo;lastUndo=null;$('#toast').hidden=true;if(f)f();break}
     case 'addClosure':{
       const from=$('#cFrom').value,to=$('#cTo').value||from,reason=$('#cReason').value.trim();
@@ -1152,7 +1242,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='eClsSel'){con
 $('#cSrc').addEventListener('change',e=>{state.copySrc=e.target.value;scheduleCopy()});
 $('#cDst').addEventListener('change',e=>{state.copyDst=e.target.value;scheduleCopy()});
 $('#sStudio').addEventListener('change',e=>{const v=e.target.checked;safe(()=>Store.set('settings','main',{studioOverlap:v}))});
-window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['calendar','input','summary','image','closures'].includes(v)&&v!==state.view)showView(v)});
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['calendar','input','summary','image','closures','teachers'].includes(v)&&v!==state.view)showView(v)});
 
 /* ---------- 起動 ---------- */
 (function boot(){
@@ -1160,7 +1250,7 @@ window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['ca
   const f=$('#fFrom'),t=$('#fTo');f.min=t.min=first;f.max=t.max=last;f.value=first;t.value=last;
   $('#cSrc').innerHTML=monthOptions(state.copySrc);$('#cDst').innerHTML=monthOptions(state.copyDst);
   renderFormChips();renderData();
-  const h=location.hash.slice(1);if(['calendar','input','summary','image','closures'].includes(h))showView(h);
+  const h=location.hash.slice(1);if(['calendar','input','summary','image','closures','teachers'].includes(h))showView(h);
   (async()=>{
     const ok=await Store.init();
     if(!ok){const rb=$('#roBanner');rb.textContent='共有データに接続できませんでした。入力した内容は、この端末にだけ保存されます。';rb.hidden=false}
@@ -1171,7 +1261,7 @@ window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['ca
     try{const c=window.claude;downloads=c&&c.use?await c.use('downloads'):null}catch(e){downloads=null}
     if(!downloads){const hh=$('#imgHint');if(hh)hh.textContent='クラスごとに1枚、コラージュ風のPNGを作ります。画像を長押し（右クリック）すると保存できます。'}
     Store.sub('closures',null,rows=>{state.closures=new Map(rows.map(r=>[r.date||r.id,r.reason||'']));renderData()},onDbError);
-    Store.sub('settings',null,rows=>{const m=rows.find(r=>r.id==='main');state.settings={studioOverlap:m?m.studioOverlap!==false:true};renderData()},onDbError);
+    Store.sub('settings',null,rows=>{const m=rows.find(r=>r.id==='main');state.settings={studioOverlap:m?m.studioOverlap!==false:true};const tm=rows.find(r=>r.id==='teachers');if(tm&&Array.isArray(tm.list))applyTeachers(tm.list);renderFormChips();renderData()},onDbError);
     subscribeMonth();
     renderData();
     if(state.view==='image')renderExport();
